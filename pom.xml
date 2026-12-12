@@ -153,7 +153,7 @@
 				<plugin>
 					<!-- Every module that declares antrun removes, before its jar is built, the downloaded
 					     translations that break a rule of TranslationChecks (printf placeholder, invalid
-					     MessageFormat pattern, lone apostrophe): Weasis then shows English for these keys
+					     MessageFormat pattern), after doubling the lone apostrophes: Weasis then shows English for these keys
 					     instead of a broken string. The translations of the weasis Transifex project still
 					     follow the 4.x sources (%s where 5.0 has {0}). The root pom has no classes folder,
 					     the program skips it. -->

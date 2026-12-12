@@ -19,11 +19,12 @@ English for the others), written in UTF-8. The Transifex project is the `transif
 root `pom.xml`: `weasis` (the 4.x sources) until the `weasis-5` project exists.
 
 Before packaging, each module runs `weasis-i18n-dist/src/check/TranslationChecks.java --drop` on its
-downloaded `messages_<lang>.properties`: a translation with an invalid `MessageFormat` pattern, a lone
-apostrophe in one or a `printf` placeholder is removed, so Weasis shows the English text for that key
-instead of a broken one. Until the `weasis-5` Transifex project exists, the translations follow the 4.x
-sources (`%s` where 5.0 has `{0}`), so this removes the translated strings that kept a `printf`
-placeholder; the build lists them.
+downloaded `messages_<lang>.properties`. In a text with arguments, a single apostrophe is first written
+twice (`l'image {0}` becomes `l''image {0}`), as `MessageFormat` requires and Transifex does not check.
+Then a translation with an invalid `MessageFormat` pattern or a `printf` placeholder is removed, so Weasis
+shows the English text for that key instead of a broken one. Until the `weasis` Transifex project receives
+the 5.0 sources, the translations follow the 4.x sources (`%s` where 5.0 has `{0}`), so this removes the translated strings that kept a `printf`
+placeholder. The build lists what it repairs and what it removes.
 `weasis-i18n-dist` then checks the whole package with the same rules and fails on any finding (the file is
 a copy of the Weasis `tests` module, which also checks the arguments and the `# max:N` limits against the
 English sources).

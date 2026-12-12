@@ -10,7 +10,8 @@
 // Single-file copy of tests/src/test/java/org/weasis/tests/i18n/TranslationChecks.java and
 // MessageSource.java of the Weasis repository (branch 5.0), kept in step by hand. The unnamed package
 // lets "java src/check/TranslationChecks.java <dir>..." run it on any JDK of the build (11 or later).
-// Specific to weasis-i18n: the ISO-8859-1 fallback of MessageSource.read and the --drop mode.
+// Specific to weasis-i18n: the ISO-8859-1 fallback of MessageSource.read, the --drop mode and
+// the apostrophes it doubles.
 
 import java.io.IOException;
 import java.nio.charset.CharacterCodingException;
@@ -27,6 +28,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -40,18 +43,22 @@ import java.util.stream.Stream;
  *
  * <p>{@code java TranslationChecks.java --drop <dir>...} removes instead, from every translation
  * found under the directories, the keys that break a rule checkable without the English source
- * (pattern, apostrophe, {@code printf}), so that Weasis falls back to English for them rather than
+ * (pattern, {@code printf}), so that Weasis falls back to English for them rather than
  * showing a broken string; it lists what it removed and exits with 0. The weasis-i18n modules run it
  * before packaging, because the translations of the {@code weasis} Transifex project still follow
- * the 4.x sources ({@code %s} where 5.0 has {@code {0}}).
+ * the 4.x sources ({@code %s} where 5.0 has {@code {0}}). Before that it doubles the lone apostrophes
+ * of the values with arguments: Transifex accepts {@code l'image {0}} without a word, and French or
+ * Italian translators cannot know that {@code MessageFormat} wants {@code l''image {0}}.
  *
  * <ul>
  *   <li>a value with a {@code {} is a valid {@link MessageFormat} pattern, and a lone apostrophe
  *       in it fails (it swallows the next quoted section: {@code l'image} must be {@code
  *       l''image});
  *   <li>no {@code printf} placeholder ({@code %s}, {@code %d}) is left;
- *   <li>a translation uses the same arguments as its source, no more, no less;
- *   <li>a translation longer than the {@code # max:N} limit of its key fails;
+ *   <li>a translation uses the same arguments as its source, no more, no less, each with the same
+ *       format ({@code {0,number,0.0}} is not {@code {0}});
+ *   <li>a translation longer than the {@code # max:N} limit of its key fails (the arguments are
+ *       not counted, as on Transifex);
  *   <li>a key present in a translation but not in the source is reported (a missing key is fine,
  *       the bundle falls back to English).
  * </ul>
@@ -81,7 +88,7 @@ public final class TranslationChecks {
       e.max()
           .ifPresent(
               max -> {
-                if (e.value().length() > max) {
+                if (e.length() > max) {
                   findings.add(
                       new Finding(
                           source.path(),
@@ -112,16 +119,22 @@ public final class TranslationChecks {
                 translation.path(),
                 t.key(),
                 "arguments " + found + " differ from the source " + expected));
+      } else if (!s.formats().equals(t.formats())) {
+        findings.add(
+            new Finding(
+                translation.path(),
+                t.key(),
+                "formats " + t.formats() + " differ from the source " + s.formats()));
       }
       s.max()
           .ifPresent(
               max -> {
-                if (t.value().length() > max) {
+                if (t.length() > max) {
                   findings.add(
                       new Finding(
                           translation.path(),
                           t.key(),
-                          t.value().length() + " characters, the slot allows max:" + max));
+                          t.length() + " characters, the slot allows max:" + max));
                 }
               });
     }
@@ -192,6 +205,51 @@ public final class TranslationChecks {
   }
 
   /**
+   * Doubles the lone apostrophes of the values that carry arguments, in every translation under the
+   * directories, rewriting the file in its own encoding.
+   *
+   * @return the keys repaired, as findings
+   */
+  public static List<Finding> doubleApostrophes(List<Path> dirs) throws IOException {
+    List<Finding> repaired = new ArrayList<>();
+    for (Path t : translations(dirs)) {
+      Set<String> keys = new HashSet<>();
+      for (MessageSource.Entry e : MessageSource.read(t).entries().values()) {
+        if (e.hasArguments() && LONE_APOSTROPHE.matcher(e.value()).find()) {
+          keys.add(e.key());
+          repaired.add(new Finding(t, e.key(), "apostrophe doubled"));
+        }
+      }
+      if (!keys.isEmpty()) {
+        Charset charset = MessageSource.charsetOf(t);
+        List<String> lines =
+            MessageSource.rewrite(
+                Files.readAllLines(t, charset),
+                keys,
+                line -> LONE_APOSTROPHE.matcher(line).replaceAll("''"));
+        Files.write(t, lines, charset);
+      }
+    }
+    return repaired;
+  }
+
+  /** The translations found under the directories. */
+  private static List<Path> translations(List<Path> dirs) throws IOException {
+    List<Path> found = new ArrayList<>();
+    for (Path dir : dirs) {
+      if (Files.isDirectory(dir)) {
+        try (Stream<Path> files = Files.walk(dir)) {
+          files
+              .filter(p -> TRANSLATION.matcher(p.getFileName().toString()).matches())
+              .sorted()
+              .forEach(found::add);
+        }
+      }
+    }
+    return found;
+  }
+
+  /**
    * Removes from every translation under the directories the keys with a finding of {@link
    * #checkSource}, rewriting the file in its own encoding.
    *
@@ -199,29 +257,17 @@ public final class TranslationChecks {
    */
   public static List<Finding> dropInvalid(List<Path> dirs) throws IOException {
     List<Finding> dropped = new ArrayList<>();
-    for (Path dir : dirs) {
-      if (!Files.isDirectory(dir)) {
+    for (Path t : translations(dirs)) {
+      List<Finding> findings = checkSource(MessageSource.read(t));
+      if (findings.isEmpty()) {
         continue;
       }
-      List<Path> translations;
-      try (Stream<Path> files = Files.walk(dir)) {
-        translations =
-            files
-                .filter(p -> TRANSLATION.matcher(p.getFileName().toString()).matches())
-                .sorted()
-                .toList();
-      }
-      for (Path t : translations) {
-        List<Finding> findings = checkSource(MessageSource.read(t));
-        if (findings.isEmpty()) {
-          continue;
-        }
-        Set<String> keys = new HashSet<>();
-        findings.forEach(f -> keys.add(f.key()));
-        Charset charset = MessageSource.charsetOf(t);
-        Files.write(t, MessageSource.without(Files.readAllLines(t, charset), keys), charset);
-        dropped.addAll(findings);
-      }
+      Set<String> keys = new HashSet<>();
+      findings.forEach(f -> keys.add(f.key()));
+      Charset charset = MessageSource.charsetOf(t);
+      Files.write(
+          t, MessageSource.rewrite(Files.readAllLines(t, charset), keys, line -> null), charset);
+      dropped.addAll(findings);
     }
     return dropped;
   }
@@ -229,10 +275,17 @@ public final class TranslationChecks {
   public static void main(String[] args) throws IOException {
     if (args.length > 0 && "--drop".equals(args[0])) {
       List<Path> dirs = Stream.of(args).skip(1).map(Path::of).toList();
+      List<Finding> repaired = doubleApostrophes(dirs);
+      repaired.forEach(
+          f -> System.out.println("repaired " + f.file() + " " + f.key() + ": " + f.message()));
       List<Finding> dropped = dropInvalid(dirs);
       dropped.forEach(
           f -> System.out.println("dropped " + f.file() + " " + f.key() + ": " + f.message()));
-      System.out.println(dropped.size() + " translation(s) dropped, English shown instead");
+      System.out.println(
+          repaired.size()
+              + " translation(s) repaired, "
+              + dropped.size()
+              + " dropped (English shown instead)");
       return;
     }
     List<Path> dirs =
@@ -268,6 +321,21 @@ public final class TranslationChecks {
         }
         return list;
       }
+
+      /** The arguments with their format, without spaces ({@code {0}}, {@code {1,number,0.0}}). */
+      public Set<String> formats() {
+        Set<String> set = new TreeSet<>();
+        Matcher m = ARGUMENT.matcher(value);
+        while (m.find()) {
+          set.add(m.group().replaceAll("\\s", ""));
+        }
+        return set;
+      }
+
+      /** The characters of the value that count against a limit: the arguments do not. */
+      public int length() {
+        return ARGUMENT.matcher(value).replaceAll("").length();
+      }
     }
 
     private static final Pattern ARGUMENT = Pattern.compile("\\{(\\d+)(?:,[^{}]*)?}");
@@ -301,8 +369,12 @@ public final class TranslationChecks {
       }
     }
 
-    /** The lines of a properties file without the entries of the keys, continuation lines included. */
-    static List<String> without(List<String> lines, Set<String> keys) {
+    /**
+     * The lines of a properties file with those of the keys, continuation lines included, changed;
+     * a line changed to null is removed.
+     */
+    static List<String> rewrite(
+        List<String> lines, Set<String> keys, UnaryOperator<String> change) {
       List<String> out = new ArrayList<>(lines.size());
       for (int i = 0; i < lines.size(); i++) {
         String line = lines.get(i);
@@ -316,10 +388,11 @@ public final class TranslationChecks {
           end++;
         }
         Matcher m = KEY.matcher(trimmed);
-        boolean drop = m.matches() && keys.contains(m.group(1));
+        boolean concerned = m.matches() && keys.contains(m.group(1));
         for (int j = i; j <= end; j++) {
-          if (!drop) {
-            out.add(lines.get(j));
+          String changed = concerned ? change.apply(lines.get(j)) : lines.get(j);
+          if (changed != null) {
+            out.add(changed);
           }
         }
         i = end;

@@ -42,8 +42,9 @@ Each `weasis-*-i18n` module mirrors one Weasis bundle and runs the same chain du
    English fill for the untranslated strings), UTF-8, empty languages not written, a failed language fails
    the build. The project is the root property `transifex.project` (`weasis` until `weasis-5` exists);
    `-Dtransifex.skip=true` builds without a token (empty packages).
-2. **`TranslationChecks --drop`** (execution `drop-invalid-translations`, `prepare-package`) removes the
-   translations that break a rule (`printf` placeholder, invalid pattern, lone apostrophe).
+2. **`TranslationChecks --drop`** (execution `drop-invalid-translations`, `prepare-package`) doubles the
+   single apostrophes of the texts with arguments, then removes the translations that break a rule (`printf`
+   placeholder, invalid pattern).
 3. **`maven-jar-plugin`** packages them as a plain JAR (no OSGi manifest: Weasis 5 publishes the packages
    through the class loader shared by its plugins).
 4. **`build-xz-plugin`** (`packFiles` goal) compresses the JAR to `.jar.xz`.

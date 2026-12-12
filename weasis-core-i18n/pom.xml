@@ -12,6 +12,9 @@
 	<name>Weasis Core (Internationalization)</name>
 	<properties>
 		<bundle.package>org/weasis/core</bundle.package>
+		<!-- The resource weasis-lessons is new: until it exists in the Transifex project the
+		     lessons are packaged without translation. Remove once it is created. -->
+		<transifex.skipMissingResources>true</transifex.skipMissingResources>
 	</properties>
 
 	<build>
@@ -28,6 +31,26 @@
 						<id>download</id>
 						<configuration>
 							<buildLanguagesFile>../weasis-i18n-dist/src/buildNumber.properties</buildLanguagesFile>
+						</configuration>
+					</execution>
+					<execution>
+						<!-- The texts of the lessons packaged with Weasis (guides/messages.properties of
+						     weasis-core, generated from the scripts): a Transifex resource of their own,
+						     in the package of the core -->
+						<id>download-lessons</id>
+						<goals>
+							<goal>buildLanguagePacks</goal>
+						</goals>
+						<configuration>
+							<baseURL>https://rest.api.transifex.com/</baseURL>
+							<organization>weasis</organization>
+							<project>${transifex.project}</project>
+							<mode>onlytranslated</mode>
+							<outputEncoding>UTF-8</outputEncoding>
+							<outputDirectory>${project.build.directory}/classes/guides</outputDirectory>
+							<modules>
+								<module>weasis-lessons</module>
+							</modules>
 						</configuration>
 					</execution>
 				</executions>
