@@ -15,8 +15,8 @@ jobs:
     name: Maven Build (${{ matrix.branch }})
     runs-on: ubuntu-latest
     # Scheduled runs only start from the default branch, so this workflow builds every
-    # maintained line: master publishes weasis-i18n-dist-4.0.0-SNAPSHOT (Weasis 4.x),
-    # 5.0 publishes weasis-i18n-dist-5.0.0-SNAPSHOT (Weasis 5). One at a time, because
+    # maintained line: master publishes weasis-i18n-dist-5.0.0-SNAPSHOT (Weasis 5),
+    # 4.x publishes weasis-i18n-dist-4.0.0-SNAPSHOT (Weasis 4.x). One at a time, because
     # both push to nroduit/mvn-repo.
     strategy:
       fail-fast: false
@@ -24,9 +24,9 @@ jobs:
       matrix:
         include:
           - branch: master
-            jdk: '21'
-          - branch: '5.0'
             jdk: '25'
+          - branch: '4.x'
+            jdk: '21'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

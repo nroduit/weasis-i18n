@@ -2,7 +2,7 @@
 
 [![License: EPL 2.0](https://img.shields.io/badge/License-EPL%202.0-blue.svg)](https://opensource.org/licenses/EPL-2.0)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Build](https://github.com/nroduit/weasis-i18n/actions/workflows/maven.yml/badge.svg?branch=master)](https://github.com/nroduit/weasis-i18n/actions/workflows/maven.yml)
+[![Build](https://github.com/nroduit/weasis-i18n/actions/workflows/maven.yml/badge.svg?branch=4.x)](https://github.com/nroduit/weasis-i18n/actions/workflows/maven.yml)
 
 Translations of the [Weasis DICOM viewer](https://github.com/nroduit/Weasis) into several languages.
 
@@ -20,8 +20,8 @@ embeds its own copy.
 
 | Branch | Package | Weasis |
 | --- | --- | --- |
-| `master` | `weasis-i18n-dist-4.0.0-SNAPSHOT` | 4.x |
-| `5.0` | `weasis-i18n-dist-5.0.0-SNAPSHOT` | 5 |
+| `master` | `weasis-i18n-dist-5.0.0-SNAPSHOT` | 5 |
+| `4.x` | `weasis-i18n-dist-4.0.0-SNAPSHOT` | 4.x |
 
 The daily build of `master` builds and publishes both branches.
 
@@ -33,8 +33,8 @@ Weasis version:
 
 | Package | Compatible Weasis | Status | Download |
 | --- | --- | --- | --- |
-| `weasis-i18n-dist-5.0.0-SNAPSHOT` | 5.0 previews and later (branch `5.0`) | Maintained | [zip](https://github.com/nroduit/mvn-repo/raw/master/org/weasis/weasis-i18n-dist/5.0.0-SNAPSHOT/weasis-i18n-dist-5.0.0-SNAPSHOT.zip) |
-| `weasis-i18n-dist-4.0.0-SNAPSHOT` | 4.1.0 – 4.8.x (branch `master`) | Maintained | [zip](https://github.com/nroduit/mvn-repo/raw/master/org/weasis/weasis-i18n-dist/4.0.0-SNAPSHOT/weasis-i18n-dist-4.0.0-SNAPSHOT.zip) |
+| `weasis-i18n-dist-5.0.0-SNAPSHOT` | 5.0 previews and later (branch `master`) | Maintained | [zip](https://github.com/nroduit/mvn-repo/raw/master/org/weasis/weasis-i18n-dist/5.0.0-SNAPSHOT/weasis-i18n-dist-5.0.0-SNAPSHOT.zip) |
+| `weasis-i18n-dist-4.0.0-SNAPSHOT` | 4.1.0 – 4.8.x (branch `4.x`) | Maintained | [zip](https://github.com/nroduit/mvn-repo/raw/master/org/weasis/weasis-i18n-dist/4.0.0-SNAPSHOT/weasis-i18n-dist-4.0.0-SNAPSHOT.zip) |
 | `weasis-i18n-dist-3.0.0-SNAPSHOT` | 3.7.0 – 4.0.3 | No longer updated | [zip](https://github.com/nroduit/mvn-repo/raw/master/org/weasis/weasis-i18n-dist/3.0.0-SNAPSHOT/weasis-i18n-dist-3.0.0-SNAPSHOT.zip) · [war](https://github.com/nroduit/mvn-repo/raw/master/org/weasis/weasis-i18n-dist/3.0.0-SNAPSHOT/weasis-i18n.war) |
 | `weasis-i18n-dist-2.0.0-SNAPSHOT` | 1.1.x – 3.6.2 | No longer updated | [zip](https://github.com/nroduit/mvn-repo/raw/master/org/weasis/weasis-i18n-dist/2.0.0-SNAPSHOT/weasis-i18n-dist-2.0.0-SNAPSHOT.zip) · [war](https://github.com/nroduit/mvn-repo/raw/master/org/weasis/weasis-i18n-dist/2.0.0-SNAPSHOT/weasis-i18n.war) |
 
