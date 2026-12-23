@@ -9,14 +9,14 @@ translations for the [Weasis DICOM viewer](https://github.com/nroduit/Weasis) fr
 module's translated `.properties` files as a plain JAR, and assembles all of them into a distributable `zip`.
 The translations attach to a running Weasis install without recompiling Weasis.
 
-This is the `5.0` branch (Weasis 5). `master` builds the Weasis 4.x translations as OSGi fragment bundles; changes
+This is the `master` branch (Weasis 5). `4.x` builds the Weasis 4.x translations as OSGi fragment bundles; changes
 here that 4.x cannot read (key renames, new modules, packaging) stay on this branch.
 
 There are no tests and no lint step — the "source" is fetched at build time from Transifex.
 
 ## Build
 
-Prerequisites: JDK 25 (this branch; `master` uses 21) and Maven 3.6.3+ (enforced by `maven-enforcer-plugin`). A Transifex API token is required
+Prerequisites: JDK 25 (this branch; `4.x` uses 21) and Maven 3.6.3+ (enforced by `maven-enforcer-plugin`). A Transifex API token is required
 to actually fetch translations.
 
 ```bash
@@ -82,8 +82,8 @@ references (`i18n.version` in `weasis-parent/pom.xml`). The CI publish path is d
 version.
 
 ## Branches
-- `master`: Weasis 4.x, publishes `weasis-i18n-dist-4.0.0-SNAPSHOT` (OSGi fragments).
-- `5.0`: Weasis 5, publishes `weasis-i18n-dist-5.0.0-SNAPSHOT` (plain jars, no OSGi manifest).
+- `master`: Weasis 5, publishes `weasis-i18n-dist-5.0.0-SNAPSHOT` (plain jars, no OSGi manifest).
+- `4.x`: Weasis 4.x, publishes `weasis-i18n-dist-4.0.0-SNAPSHOT` (OSGi fragments).
 Scheduled workflows only run from the default branch, so `.github/workflows/maven.yml` on `master` builds both
 branches through a matrix (one at a time, both push to `nroduit/mvn-repo`). Keep the workflow identical on both
 branches.
