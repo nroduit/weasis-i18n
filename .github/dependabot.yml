@@ -20,3 +20,35 @@ updates:
     open-pull-requests-limit: 10
     commit-message:
       prefix: build
+
+  # Branch 4.x (translations of Weasis 4). Dependabot reads this file from the default branch
+  # only, so 4.x is configured here. Maven: patch releases only, the 2.x build plugins of
+  # Weasis 5 (build-xz-plugin, build-transifex-plugin) stay off it. The actions follow master,
+  # which keeps the workflow identical on both branches.
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: "4.x"
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    groups:
+      actions-4.x:
+        patterns:
+          - "*"
+
+  - package-ecosystem: maven
+    directory: /
+    target-branch: "4.x"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build
+    groups:
+      maven-4.x:
+        patterns:
+          - "*"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
