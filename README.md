@@ -2,7 +2,7 @@
 
 [![License: EPL 2.0](https://img.shields.io/badge/License-EPL%202.0-blue.svg)](https://opensource.org/licenses/EPL-2.0)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Build](https://github.com/nroduit/weasis-i18n/actions/workflows/maven.yml/badge.svg?branch=4.x)](https://github.com/nroduit/weasis-i18n/actions/workflows/maven.yml)
+[![Build](https://github.com/nroduit/weasis-i18n/actions/workflows/maven.yml/badge.svg?branch=master)](https://github.com/nroduit/weasis-i18n/actions/workflows/maven.yml)
 
 Translations of the [Weasis DICOM viewer](https://github.com/nroduit/Weasis) into several languages.
 
