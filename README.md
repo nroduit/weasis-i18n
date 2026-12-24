@@ -29,6 +29,10 @@ placeholder. The build lists what it repairs and what it removes.
 a copy of the Weasis `tests` module, which also checks the arguments and the `# max:N` limits against the
 English sources).
 
+The Transifex resources of `weasis-dicom-wsi-i18n`, `weasis-dicom-aiw-i18n` and the lessons (`weasis-lessons`,
+packaged with `weasis-core-i18n`) do not exist yet: the build skips them with a warning
+(`transifex.skipMissingResources`) and Weasis shows their texts in English.
+
 `weasis-launcher-i18n` holds the launcher messages and the Java Swing dialogs (from the
 `java-swing-dialogs` Transifex project, under `swing/`), read by the launcher before its first window.
 

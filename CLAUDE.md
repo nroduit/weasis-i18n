@@ -52,7 +52,7 @@ Each `weasis-*-i18n` module mirrors one Weasis bundle and runs the same chain du
 The coordinate that defines a module is set in its own `pom.xml` properties:
 - `bundle.package` — the resource path the translations land in (matches the Weasis module's package).
 - `transifex.skipMissingResources` — `true` for a module whose Transifex resource does not exist yet
-  (`weasis-dicom-wsi-i18n`): the module is packaged empty instead of failing the build.
+  (`weasis-dicom-wsi-i18n`, `weasis-dicom-aiw-i18n`): the module is packaged empty instead of failing the build.
 
 ### Build number propagation
 `buildnumber-maven-plugin` generates a timestamp build number. Each module appends a line
@@ -65,7 +65,7 @@ then `maven-assembly-plugin` (descriptor `src/assembly/dist.xml`) collects every
 plus the `etc/` contents into the final `weasis-i18n.zip` (no war).
 
 ### Module set
-The active build is the `<modules>` list in the root `pom.xml` (18 `weasis-*-i18n` modules + `weasis-i18n-dist`).
+The active build is the `<modules>` list in the root `pom.xml` (20 `weasis-*-i18n` modules + `weasis-i18n-dist`).
 `weasis-launcher-i18n` also downloads the Java Swing dialogs (Transifex project `java-swing-dialogs`) into `swing/`;
 read by the launcher before its first window.
 

@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: EPL-2.0 OR Apache-2.0
  */
 // Single-file copy of tests/src/test/java/org/weasis/tests/i18n/TranslationChecks.java and
-// MessageSource.java of the Weasis repository (branch 5.0), kept in step by hand. The unnamed package
+// MessageSource.java of the Weasis repository (branch master), kept in step by hand. The unnamed package
 // lets "java src/check/TranslationChecks.java <dir>..." run it on any JDK of the build (11 or later).
 // Specific to weasis-i18n: the ISO-8859-1 fallback of MessageSource.read, the --drop mode and
 // the apostrophes it doubles.

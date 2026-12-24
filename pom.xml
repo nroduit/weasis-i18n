@@ -76,6 +76,7 @@
 		<module>weasis-base-explorer-i18n</module>
 		<module>weasis-base-ui-i18n</module>
 		<module>weasis-base-viewer2d-i18n</module>
+		<module>weasis-dicom-aiw-i18n</module>
 		<module>weasis-dicom-au-i18n</module>
 		<module>weasis-dicom-codec-i18n</module>
 		<module>weasis-dicom-explorer-i18n</module>
